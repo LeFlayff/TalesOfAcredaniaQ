@@ -40,6 +40,18 @@ jobs:
             ${{ runner.os }}-plugins-
       - name: Install Dependencies
         run: npm ci
+      # quartz-themes hat den Ordner "plugin" entfernt. Deshalb wird die bisherige
+      # Version fest geladen, sonst verliert die Webseite ihr Design.
+      - name: Restore theme plugin
+        run: |
+          if [ ! -d .quartz/plugins/quartz-themes ]; then
+            git init -q "$RUNNER_TEMP/quartz-themes"
+            cd "$RUNNER_TEMP/quartz-themes"
+            git fetch -q --depth 1 https://github.com/saberzero1/quartz-themes.git e258410285f82594743fd23f39132b6a0947bed3
+            git checkout -q FETCH_HEAD -- plugin
+            mkdir -p "$GITHUB_WORKSPACE/.quartz/plugins"
+            cp -r plugin "$GITHUB_WORKSPACE/.quartz/plugins/quartz-themes"
+          fi
       - name: Install Quartz plugins
         run: npx quartz plugin install
       - name: Build Quartz
